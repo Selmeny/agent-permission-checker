@@ -4,7 +4,7 @@ export { validateAgentConfig } from "./validate.js";
 export { normalise } from "./normalise.js";
 export { renderText, summaryLine } from "./report/text.js";
 export { renderJson } from "./report/json.js";
-export { renderSarif } from "./report/sarif.js";
+export { renderSarif, encodeArtifactUri } from "./report/sarif.js";
 export { escapeControls, sanitizeOutput } from "./escape.js";
 export { RULES } from "./rules/index.js";
 export * from "./types.js";

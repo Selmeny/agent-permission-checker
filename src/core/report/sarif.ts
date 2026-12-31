@@ -3,8 +3,16 @@ import type { CheckSuccess, RuleResult } from "../types.js";
 
 const HELP_BASE = "https://github.com/Selmeny/agent-permission-checker#";
 
+export function encodeArtifactUri(path: string): string {
+  if (path === "stdin") return path;
+  return path
+    .split(/[/\\]/)
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+}
+
 export function renderSarif(report: CheckSuccess): string {
-  const uri = report.inputFile ?? "stdin";
+  const uri = encodeArtifactUri(report.inputFile ?? "stdin");
   const rules = report.results.map((r) => ({
     id: r.id,
     name: r.id,
