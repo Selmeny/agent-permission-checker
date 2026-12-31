@@ -38,8 +38,11 @@ export function hasScopeMarker(instructions: string): boolean {
   return SCOPE_PATTERNS.some((re) => re.test(text));
 }
 
+const NEGATION_LOOKBACK = 80;
+
 function negatedBefore(text: string, matchIndex: number): boolean {
-  const before = text.slice(0, matchIndex).trimEnd();
+  const start = Math.max(0, matchIndex - NEGATION_LOOKBACK);
+  const before = text.slice(start, matchIndex).trimEnd();
   if (before.length === 0) return false;
   const words = before.split(/\s+/).filter((w) => w.length > 0);
   const window = words.slice(-4).join(" ");
