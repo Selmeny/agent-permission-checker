@@ -1,4 +1,4 @@
-import { fail } from "./errors.js";
+import { clipErrorText, fail, quoteKey } from "./errors.js";
 import { isPlainObject } from "./plain.js";
 import {
   APPROVALS,
@@ -149,8 +149,9 @@ function rejectUnknown(obj: Record<string, unknown>, allowed: string[], path: st
   const allow = new Set(allowed);
   for (const key of Object.keys(obj)) {
     if (!allow.has(key)) {
-      const p = path === "$" ? key : `${path}.${key}`;
-      fail(p, `unknown key ${JSON.stringify(key)}`);
+      const clipped = clipErrorText(key);
+      const p = path === "$" ? clipped : `${path}.${clipped}`;
+      fail(p, `unknown key ${quoteKey(key)}`);
     }
   }
 }

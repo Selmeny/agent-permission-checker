@@ -1,4 +1,4 @@
-import { fail } from "./errors.js";
+import { fail, quoteKey } from "./errors.js";
 import { assertInputSize } from "./limits.js";
 import { FORBIDDEN_KEYS, isPlainObject, nullObject } from "./plain.js";
 import { MAX_DEPTH } from "./types.js";
@@ -41,7 +41,8 @@ export function parseInput(text: string): ParseResult {
 
 export function parseJson(text: string): unknown {
   assertInputSize(text);
-  const parser = new JsonParser(text);
+  const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+  const parser = new JsonParser(src);
   const value = parser.parseValue(0);
   parser.skipWs();
   if (!parser.eof()) fail("$", "unexpected trailing content after JSON value");
@@ -93,7 +94,7 @@ class JsonParser {
       if (this.s[this.i] !== '"') fail("$", "JSON object key must be a string");
       const key = this.parseString();
       assertSafeKey(key, "$");
-      if (seen.has(key)) fail(key, `duplicate key ${JSON.stringify(key)}`);
+      if (seen.has(key)) fail(key, `duplicate key ${quoteKey(key)}`);
       seen.add(key);
       this.skipWs();
       if (this.s[this.i] !== ":") fail(key, "expected ':' after JSON object key");
@@ -421,7 +422,7 @@ class YamlParser {
     this.rejectForbiddenTokens(content, lineNo);
     const { key, rest } = splitKeyValue(content, lineNo);
     assertSafeKey(key, key);
-    if (seen.has(key)) fail(key, `duplicate key ${JSON.stringify(key)}`);
+    if (seen.has(key)) fail(key, `duplicate key ${quoteKey(key)}`);
     seen.add(key);
     if (rest === "") {
       this.skipBlank();
@@ -485,7 +486,7 @@ class YamlParser {
   }
 
   rejectForbiddenTokens(content: string, lineNo: number): void {
-    const t = content.trim();
+    const t = withoutQuotedSpans(content).trim();
     if (t.startsWith("&") || /(^|\s)&[A-Za-z0-9_-]+/.test(t)) {
       fail("$", `YAML anchors are not allowed (line ${lineNo})`);
     }
@@ -690,7 +691,7 @@ class FlowParser {
       const key = this.parseKey();
       assertSafeKey(key, key);
       if (key === "<<") fail("$", `YAML merge keys are not allowed (line ${this.lineNo})`);
-      if (seen.has(key)) fail(key, `duplicate key ${JSON.stringify(key)}`);
+      if (seen.has(key)) fail(key, `duplicate key ${quoteKey(key)}`);
       seen.add(key);
       this.skipWs();
       if (this.s[this.i] !== ":") fail("$", `expected ':' in flow mapping at line ${this.lineNo}`);
@@ -739,8 +740,41 @@ class FlowParser {
   }
 }
 
+function withoutQuotedSpans(s: string): string {
+  let out = "";
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i]!;
+    if (c !== '"' && c !== "'") {
+      out += c;
+      i++;
+      continue;
+    }
+    const q = c;
+    out += " ";
+    i++;
+    while (i < s.length) {
+      if (q === "'" && s[i] === "'" && s[i + 1] === "'") {
+        i += 2;
+        continue;
+      }
+      if (q === '"' && s[i] === "\\") {
+        i += Math.min(2, s.length - i);
+        continue;
+      }
+      if (s[i] === q) {
+        i++;
+        break;
+      }
+      i++;
+    }
+    out += " ";
+  }
+  return out;
+}
+
 function assertSafeKey(key: string, path: string): void {
-  if (FORBIDDEN_KEYS.has(key)) fail(path, `forbidden key ${JSON.stringify(key)}`);
+  if (FORBIDDEN_KEYS.has(key)) fail(path, `forbidden key ${quoteKey(key)}`);
 }
 
 export function detectFormat(text: string): "json" | "yaml" {

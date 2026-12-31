@@ -2,6 +2,7 @@ export const TOOL_NAME = "agent-permission-checker";
 export const TOOL_VERSION = "0.1.0";
 export const SCHEMA_VERSION = 1;
 export const MAX_INPUT_BYTES = 256 * 1024;
+/** Each mapping or sequence increases nesting by 1. Depth 20 is allowed; 21 is rejected. */
 export const MAX_DEPTH = 20;
 export const MAX_INSTRUCTIONS = 20_000;
 export const MAX_NAME = 80;
