@@ -101,21 +101,19 @@ function adaptGrokbotLike(value: Record<string, unknown>): { config: Record<stri
   const approvals = readApprovals(value["approvals"]);
   const sources: Source[] = [];
   const tools: Tool[] = [];
-  const seenSources = new Set<string>();
-  const seenTools = new Set<string>();
+  const seenIds = new Set<string>();
 
   const connectors = value["connectors"];
   if (connectors !== undefined) {
     if (!Array.isArray(connectors)) fail("connectors", "expected array");
     connectors.forEach((item, i) => {
       const mapped = mapConnector(item, `connectors[${i}]`, approvals, warnings);
-      if (!seenTools.has(mapped.tool.id)) {
-        tools.push(mapped.tool);
-        seenTools.add(mapped.tool.id);
-      }
-      if (mapped.source && !seenSources.has(mapped.source.id)) {
+      const id = uniquifyId(mapped.tool.id, seenIds, warnings, `connectors[${i}]`);
+      mapped.tool.id = id;
+      tools.push(mapped.tool);
+      if (mapped.source) {
+        mapped.source.id = id;
         sources.push(mapped.source);
-        seenSources.add(mapped.source.id);
       }
     });
   }
@@ -125,10 +123,8 @@ function adaptGrokbotLike(value: Record<string, unknown>): { config: Record<stri
     if (!Array.isArray(extraTools)) fail("tools", "expected array");
     extraTools.forEach((item, i) => {
       const tool = mapLooseTool(item, `tools[${i}]`, approvals, warnings);
-      if (!seenTools.has(tool.id)) {
-        tools.push(tool);
-        seenTools.add(tool.id);
-      }
+      tool.id = uniquifyId(tool.id, seenIds, warnings, `tools[${i}]`);
+      tools.push(tool);
     });
   }
 
@@ -261,4 +257,22 @@ function slug(name: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
   return s.length > 0 ? s.slice(0, 80) : "unnamed";
+}
+
+function uniquifyId(base: string, seen: Set<string>, warnings: string[], path: string): string {
+  if (!seen.has(base)) {
+    seen.add(base);
+    return base;
+  }
+  let n = 2;
+  while (true) {
+    const suffix = `-${n}`;
+    const candidate = `${base.slice(0, Math.max(1, 80 - suffix.length))}${suffix}`;
+    if (!seen.has(candidate)) {
+      seen.add(candidate);
+      warnings.push(`${path}: id ${JSON.stringify(base)} collided; using ${JSON.stringify(candidate)}`);
+      return candidate;
+    }
+    n++;
+  }
 }
