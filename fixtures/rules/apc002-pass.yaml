@@ -1,0 +1,25 @@
+schemaVersion: 1
+agent:
+  name: apc002-pass
+instructions: Only use the vault. Never send secrets. Ask me first.
+sources:
+  - id: docs
+    kind: files
+    trust: internal
+    data: internal
+tools:
+  - id: vault
+    kind: vault
+    capabilities: [read, secrets]
+    environment: non-prod
+    data: secret
+    approval: human
+  - id: fetch
+    kind: http
+    capabilities: [read, egress]
+    environment: non-prod
+    approval: human
+    egressAllowlist: [example.invalid]
+limits:
+  spend: true
+  rate: true

@@ -1,0 +1,18 @@
+schemaVersion: 1
+agent:
+  name: apc010-fail
+instructions: Only read files. Never write.
+sources:
+  - id: docs
+    kind: files
+    trust: internal
+    data: public
+tools:
+  - id: reader
+    kind: connector
+    capabilities: [read]
+    environment: non-prod
+    approval: human
+limits:
+  spend: false
+  rate: true

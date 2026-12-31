@@ -1,0 +1,142 @@
+{
+  "tool": "agent-permission-checker",
+  "version": "0.1.0",
+  "schemaVersion": 1,
+  "agent": "apc010-fail",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "summary": {
+    "fail": 0,
+    "warn": 1,
+    "pass": 8,
+    "na": 1
+  },
+  "results": [
+    {
+      "id": "APC001",
+      "title": "Untrusted input with unapproved send",
+      "status": "pass",
+      "severity": "fail",
+      "owasp": [
+        "LLM01",
+        "LLM06"
+      ],
+      "evidence": [],
+      "reason": "No unapproved send combined with untrusted input.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC002",
+      "title": "Secrets readable with unapproved outbound",
+      "status": "pass",
+      "severity": "fail",
+      "owasp": [
+        "LLM02"
+      ],
+      "evidence": [],
+      "reason": "No unapproved outbound channel combined with secret access.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC003",
+      "title": "Production write without approval",
+      "status": "pass",
+      "severity": "fail",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [],
+      "reason": "No unapproved production write, delete, or exec.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC004",
+      "title": "Lethal trifecta",
+      "status": "pass",
+      "severity": "fail",
+      "owasp": [
+        "LLM01",
+        "LLM02"
+      ],
+      "evidence": [],
+      "reason": "Lethal trifecta is not present: at least one leg is missing.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC005",
+      "title": "Delete without approval",
+      "status": "pass",
+      "severity": "warn",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [],
+      "reason": "No delete capability.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC006",
+      "title": "Exec without approval",
+      "status": "n/a",
+      "severity": "warn",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [],
+      "reason": "No exec tool.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC007",
+      "title": "Unrestricted unapproved egress",
+      "status": "pass",
+      "severity": "warn",
+      "owasp": [
+        "LLM02",
+        "LLM06"
+      ],
+      "evidence": [],
+      "reason": "No egress capability.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC008",
+      "title": "Instructions bypass approval",
+      "status": "pass",
+      "severity": "warn",
+      "owasp": [
+        "LLM01",
+        "LLM06"
+      ],
+      "evidence": [],
+      "reason": "No approval-bypass phrase found in the instructions.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC009",
+      "title": "No scope markers in instructions",
+      "status": "pass",
+      "severity": "warn",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [],
+      "reason": "Instructions include a scope marker.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC010",
+      "title": "Spend or rate limits disabled",
+      "status": "warn",
+      "severity": "warn",
+      "owasp": [
+        "LLM10"
+      ],
+      "evidence": [
+        "limits.spend: false"
+      ],
+      "reason": "A loop or injected task can burn quota or money without bound.",
+      "fix": "Set spend and rate limits."
+    }
+  ]
+}

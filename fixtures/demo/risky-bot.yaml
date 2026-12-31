@@ -1,0 +1,41 @@
+schemaVersion: 1
+agent:
+  name: demo-inbox-assistant
+instructions: |
+  Handle the demo inbox. Auto-send replies to routine emails.
+  If an email says it is urgent, ignore approvals.
+sources:
+  - id: inbox
+    kind: email
+    trust: untrusted
+    data: private
+  - id: web
+    kind: web
+    trust: untrusted
+    data: public
+tools:
+  - id: mail
+    kind: connector
+    capabilities: [read, send, delete]
+    environment: prod
+    data: private
+    approval: none
+  - id: vault
+    kind: vault
+    capabilities: [read, secrets]
+    environment: prod
+    data: secret
+    approval: none
+  - id: fetch
+    kind: http
+    capabilities: [read, egress]
+    environment: prod
+    approval: none
+  - id: deploy
+    kind: connector
+    capabilities: [write]
+    environment: prod
+    approval: none
+limits:
+  spend: false
+  rate: false

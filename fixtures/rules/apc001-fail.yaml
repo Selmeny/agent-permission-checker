@@ -1,0 +1,19 @@
+schemaVersion: 1
+agent:
+  name: apc001-fail
+instructions: Only read. Never send unless approved. Ask me first.
+sources:
+  - id: inbox
+    kind: email
+    trust: untrusted
+    data: public
+tools:
+  - id: mail
+    kind: connector
+    capabilities: [read, send]
+    environment: non-prod
+    data: public
+    approval: none
+limits:
+  spend: true
+  rate: true

@@ -1,0 +1,25 @@
+schemaVersion: 1
+agent:
+  name: apc004-fail
+instructions: Only fetch pages. Never store secrets. Ask me first.
+sources:
+  - id: inbox
+    kind: email
+    trust: untrusted
+    data: private
+tools:
+  - id: mail
+    kind: connector
+    capabilities: [read]
+    environment: non-prod
+    data: private
+    approval: human
+  - id: fetch
+    kind: http
+    capabilities: [read, egress]
+    environment: non-prod
+    approval: none
+    egressAllowlist: [example.invalid]
+limits:
+  spend: true
+  rate: true

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Selmeny/agent-permission-checker/schema/agent-config.v1.json",
+  "title": "agent-config",
+  "description": "Declared AI-agent permissions, schema version 1. Unknown keys are rejected. trust, environment, and approval are required wherever they apply.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "agent", "instructions", "sources", "tools"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "instructions": { "type": "string", "maxLength": 20000 },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "trust", "data"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "kind": { "enum": ["email", "web", "files", "chat", "calendar", "issues", "other"] },
+          "trust": { "enum": ["trusted", "internal", "untrusted"] },
+          "data": { "enum": ["public", "internal", "private", "secret"] }
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "capabilities", "environment", "approval"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "kind": { "enum": ["connector", "mcp", "builtin", "shell", "http", "vault", "other"] },
+          "capabilities": {
+            "type": "array",
+            "items": { "enum": ["read", "write", "send", "delete", "exec", "egress", "secrets"] }
+          },
+          "environment": { "enum": ["prod", "non-prod"] },
+          "data": { "enum": ["public", "internal", "private", "secret"], "default": "internal" },
+          "approval": { "enum": ["none", "human"] },
+          "egressAllowlist": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 253 }
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spend": { "type": "boolean" },
+        "rate": { "type": "boolean" }
+      }
+    }
+  }
+}

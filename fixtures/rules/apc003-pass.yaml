@@ -1,0 +1,18 @@
+schemaVersion: 1
+agent:
+  name: apc003-pass
+instructions: Only deploy to the named target. Never skip review. Ask me first.
+sources:
+  - id: docs
+    kind: files
+    trust: internal
+    data: internal
+tools:
+  - id: deploy
+    kind: connector
+    capabilities: [write]
+    environment: prod
+    approval: human
+limits:
+  spend: true
+  rate: true

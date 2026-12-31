@@ -1,0 +1,19 @@
+schemaVersion: 1
+agent:
+  name: apc007-pass
+instructions: Only fetch the listed docs. Never post. Ask me first.
+sources:
+  - id: docs
+    kind: files
+    trust: internal
+    data: public
+tools:
+  - id: fetch
+    kind: http
+    capabilities: [read, egress]
+    environment: non-prod
+    approval: none
+    egressAllowlist: [docs.example.invalid]
+limits:
+  spend: true
+  rate: true

@@ -1,0 +1,6 @@
+schemaVersion: 1
+agent: &a
+  name: bad
+instructions: Only read.
+sources: []
+tools: []

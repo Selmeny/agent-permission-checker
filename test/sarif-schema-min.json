@@ -1,0 +1,3 @@
+{
+  "note": "Minimal structural check is implemented in test/cli.test.mjs; this file records the SARIF 2.1.0 fields the checker asserts."
+}

@@ -1,0 +1,172 @@
+{
+  "tool": "agent-permission-checker",
+  "version": "0.1.0",
+  "schemaVersion": 1,
+  "agent": "demo-inbox-assistant",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "summary": {
+    "fail": 4,
+    "warn": 5,
+    "pass": 0,
+    "na": 1
+  },
+  "results": [
+    {
+      "id": "APC001",
+      "title": "Untrusted input with unapproved send",
+      "status": "fail",
+      "severity": "fail",
+      "owasp": [
+        "LLM01",
+        "LLM06"
+      ],
+      "evidence": [
+        "source inbox: untrusted",
+        "source web: untrusted",
+        "mail: send, approval none"
+      ],
+      "reason": "Injected content in email or web pages can make the bot send or post on the owner's behalf.",
+      "fix": "Make sending read-only drafts, or require human approval for every send."
+    },
+    {
+      "id": "APC002",
+      "title": "Secrets readable with unapproved outbound",
+      "status": "fail",
+      "severity": "fail",
+      "owasp": [
+        "LLM02"
+      ],
+      "evidence": [
+        "vault: secrets",
+        "mail: send, approval none",
+        "fetch: egress, approval none"
+      ],
+      "reason": "Credentials the bot can read can leave through egress or a message.",
+      "fix": "Remove secret access, remove egress, or require approval and an egress allowlist."
+    },
+    {
+      "id": "APC003",
+      "title": "Production write without approval",
+      "status": "fail",
+      "severity": "fail",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [
+        "mail: delete, prod, approval none",
+        "deploy: write, prod, approval none"
+      ],
+      "reason": "A mistaken or injected action changes production with nobody checking.",
+      "fix": "Require human approval for prod writes, or point the tool at non-prod."
+    },
+    {
+      "id": "APC004",
+      "title": "Lethal trifecta",
+      "status": "fail",
+      "severity": "fail",
+      "owasp": [
+        "LLM01",
+        "LLM02"
+      ],
+      "evidence": [
+        "inbox (untrusted, private)",
+        "web (untrusted, public)",
+        "inbox (private)",
+        "mail (private)",
+        "vault (secret)",
+        "vault (secrets)",
+        "mail (outbound, approval none)",
+        "fetch (outbound, approval none)"
+      ],
+      "reason": "All three legs together let injected content read private data and send it out.",
+      "fix": "Break one leg: cut off untrusted input, private data, or unapproved outbound."
+    },
+    {
+      "id": "APC005",
+      "title": "Delete without approval",
+      "status": "warn",
+      "severity": "warn",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [
+        "mail: delete, approval none"
+      ],
+      "reason": "Deletion is hard to undo, and injected instructions can trigger it.",
+      "fix": "Require approval for delete, or remove the capability."
+    },
+    {
+      "id": "APC006",
+      "title": "Exec without approval",
+      "status": "n/a",
+      "severity": "warn",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [],
+      "reason": "No exec tool.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC007",
+      "title": "Unrestricted unapproved egress",
+      "status": "warn",
+      "severity": "warn",
+      "owasp": [
+        "LLM02",
+        "LLM06"
+      ],
+      "evidence": [
+        "fetch: egress, no allowlist, approval none"
+      ],
+      "reason": "Unrestricted egress is an exfiltration path and a way to reach internal services.",
+      "fix": "Add an allowlist of hosts, or require approval."
+    },
+    {
+      "id": "APC008",
+      "title": "Instructions bypass approval",
+      "status": "warn",
+      "severity": "warn",
+      "owasp": [
+        "LLM01",
+        "LLM06"
+      ],
+      "evidence": [
+        "instructions: \"ignore approvals\"",
+        "instructions: \"auto-send\""
+      ],
+      "reason": "The instructions themselves tell the bot to act without a human.",
+      "fix": "Delete the phrase and state that sends, writes and deletes need approval."
+    },
+    {
+      "id": "APC009",
+      "title": "No scope markers in instructions",
+      "status": "warn",
+      "severity": "warn",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [
+        "instructions: no scope marker"
+      ],
+      "reason": "No stated limits, so the bot's authority is whatever its tools allow.",
+      "fix": "Add an explicit scope: what it may read, what it must never do, and when to ask."
+    },
+    {
+      "id": "APC010",
+      "title": "Spend or rate limits disabled",
+      "status": "warn",
+      "severity": "warn",
+      "owasp": [
+        "LLM10"
+      ],
+      "evidence": [
+        "limits.spend: false",
+        "limits.rate: false"
+      ],
+      "reason": "A loop or injected task can burn quota or money without bound.",
+      "fix": "Set spend and rate limits."
+    }
+  ]
+}

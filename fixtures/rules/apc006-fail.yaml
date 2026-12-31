@@ -1,0 +1,18 @@
+schemaVersion: 1
+agent:
+  name: apc006-fail
+instructions: Only run the listed command. Never install packages. Ask me first.
+sources:
+  - id: docs
+    kind: files
+    trust: internal
+    data: internal
+tools:
+  - id: shell
+    kind: shell
+    capabilities: [exec]
+    environment: non-prod
+    approval: none
+limits:
+  spend: true
+  rate: true
