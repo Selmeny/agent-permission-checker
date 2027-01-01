@@ -65,7 +65,7 @@ function chromeBinary() {
   throw new Error("Chrome is required for the CLI/web parity test");
 }
 
-async function waitForJson(url, timeoutMs = 8000) {
+async function waitForJson(url, timeoutMs = 20000) {
   const t0 = Date.now();
   while (Date.now() - t0 < timeoutMs) {
     try {
@@ -77,6 +77,21 @@ async function waitForJson(url, timeoutMs = 8000) {
     await new Promise((r) => setTimeout(r, 50));
   }
   throw new Error(`timed out waiting for ${url}`);
+}
+
+async function waitForDebugPort(userDir, timeoutMs = 20000) {
+  const file = join(userDir, "DevToolsActivePort");
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    try {
+      const port = Number(readFileSync(file, "utf8").split("\n")[0]);
+      if (Number.isInteger(port) && port > 0) return port;
+    } catch {
+      // Chrome has not written the port file yet
+    }
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  throw new Error(`timed out waiting for ${file}`);
 }
 
 class Cdp {
@@ -110,21 +125,23 @@ class Cdp {
 async function withPage(run) {
   const { server, port } = await startStaticServer();
   const userDir = mkdtempSync(join(tmpdir(), "apc-chrome-"));
-  const debugPort = 9200 + Math.floor(Math.random() * 500);
   const chrome = spawn(
     chromeBinary(),
     [
       "--headless=new",
       "--disable-gpu",
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
       "--no-first-run",
       "--no-default-browser-check",
       `--user-data-dir=${userDir}`,
-      `--remote-debugging-port=${debugPort}`,
+      "--remote-debugging-port=0",
       "about:blank",
     ],
     { stdio: "ignore" },
   );
   try {
+    const debugPort = await waitForDebugPort(userDir);
     const version = await waitForJson(`http://127.0.0.1:${debugPort}/json/version`);
     const ws = new WebSocket(version.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
