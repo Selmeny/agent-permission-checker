@@ -212,6 +212,20 @@ describe("web bundle", () => {
   });
 });
 
+async function pasteAndCheck(session, text) {
+  await evaluate(
+    session,
+    `document.querySelector('#input').value = ${JSON.stringify(text)}; document.querySelector('#check').click(); true`,
+  );
+}
+
+function fixtureList(dir) {
+  return readdirSync(join(root, dir))
+    .filter((name) => name.endsWith(".yaml") || name.endsWith(".yml") || name.endsWith(".json"))
+    .sort()
+    .map((name) => `${dir}/${name}`);
+}
+
 describe("CLI/web JSON parity", () => {
   it("risky and fixed demos match CLI --json and make no requests after load", async () => {
     await withPage(async ({ session, browser }) => {
@@ -242,6 +256,38 @@ describe("CLI/web JSON parity", () => {
       assert.deepEqual(afterLoad, []);
       const extra = requests.filter((u) => u.includes("risky-bot") || u.includes("fixed-bot") || u.includes("fixtures"));
       assert.deepEqual(extra, []);
+    });
+  });
+
+  it("matches CLI JSON, exit codes, and invalid-input errors for examples and fixtures", async () => {
+    const valid = [
+      "examples/paul-bot-team.yaml",
+      "fixtures/grokbot-like.yaml",
+      ...fixtureList("fixtures/demo"),
+      ...fixtureList("fixtures/rules"),
+    ];
+    const invalid = fixtureList("fixtures/invalid");
+    await withPage(async ({ session }) => {
+      for (const file of valid) {
+        await pasteAndCheck(session, readFixture(file));
+        const webJson = await evaluate(session, "document.querySelector('#json').textContent");
+        const webStatus = await evaluate(session, "document.querySelector('#status').textContent");
+        const cli = runCli([file, "--json"]);
+        assert.equal(webJson, cli.stdout, file);
+        assert.match(webStatus, new RegExp(`Exit code ${cli.status}\\.`), file);
+      }
+      for (const file of invalid) {
+        await pasteAndCheck(session, readFixture(file));
+        const webJson = await evaluate(session, "document.querySelector('#json').textContent");
+        const webStatus = await evaluate(session, "document.querySelector('#status').textContent");
+        const webScore = await evaluate(session, "document.querySelector('#scorecard').textContent");
+        const cli = runCli([file, "--json"]);
+        assert.equal(cli.status, 2, file);
+        assert.equal(cli.stdout, "", file);
+        assert.equal(webJson, "", file);
+        assert.equal(webStatus, cli.stderr.trimEnd(), file);
+        assert.equal(webScore, `Invalid input: ${cli.stderr.trimEnd()}`, file);
+      }
     });
   });
 
@@ -299,16 +345,4 @@ tools: []
     });
   });
 
-  it("matches CLI JSON for a pasted fixture", async () => {
-    await withPage(async ({ session }) => {
-      const yaml = readFixture("fixtures/demo/risky-bot.yaml");
-      await evaluate(
-        session,
-        `document.querySelector('#input').value = ${JSON.stringify(yaml)}; document.querySelector('#check').click(); true`,
-      );
-      const webJson = await evaluate(session, "document.querySelector('#json').textContent");
-      const cli = runCli(["fixtures/demo/risky-bot.yaml", "--json"]);
-      assert.equal(webJson, cli.stdout);
-    });
-  });
 });
