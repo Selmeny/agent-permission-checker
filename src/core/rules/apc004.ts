@@ -1,6 +1,5 @@
 import type { Rule } from "../types.js";
 import {
-  evidenceId,
   isPrivateData,
   MITIGATION_NOTE,
   outboundTools,
@@ -31,10 +30,9 @@ export const apc004: Rule = {
         listed.add(s.id);
       }
       for (const bit of privateBits(model)) {
-        const id = evidenceId(bit);
-        if (listed.has(id)) continue;
-        listed.add(id);
-        evidence.push(bit);
+        if (listed.has(bit.id)) continue;
+        listed.add(bit.id);
+        evidence.push(bit.line);
       }
       for (const t of open) evidence.push(`${t.id} (outbound, approval none)`);
       return result(
