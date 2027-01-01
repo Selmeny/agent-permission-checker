@@ -219,6 +219,10 @@ describe("web bundle", () => {
     assert.match(html, /Content-Security-Policy/);
     assert.match(html, /connect-src 'none'/);
     assert.equal(html.includes("unsafe-inline"), false);
+    assert.equal(html.includes("frame-ancestors"), false);
+    assert.match(html, /rel="icon"/);
+    const headers = readFileSync(join(WEB, "_headers"), "utf8");
+    assert.match(headers, /frame-ancestors 'none'/);
   });
 });
 
