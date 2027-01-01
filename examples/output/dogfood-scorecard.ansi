@@ -1,0 +1,28 @@
+Agent permission check: paul-bot-team
+
+[1m[31mFAIL  APC001  Untrusted input with unapproved send[0m
+[1m[31m      source gmail: untrusted; source outlook-mail: untrusted; source web: untrusted; source box-browser: untrusted; source x-posts: untrusted; source github-comments: untrusted; source bot-messages: untrusted; x-dm: send, approval none; bot-dm: send, approval none[0m
+      Fix: Make sending read-only drafts, or require human approval for every send.
+[1m[31mFAIL  APC002  Secrets readable with unapproved outbound[0m
+[1m[31m      shell: secrets; vault: secrets; x-dm: send, approval none; web-fetch: egress, approval none; shell: egress, approval none; box-browser: egress, approval none; cloud-agents: egress, approval none; bot-dm: send, approval none[0m
+      Fix: Remove secret access, remove egress, or require approval and an egress allowlist.
+[1m[31mFAIL  APC003  Production write without approval[0m
+[1m[31m      gmail-write: write, prod, approval none; outlook-write: write, prod, approval none; github: write, prod, approval none; reviewer-merge: write, prod, approval none; cursor-origin: write, prod, approval none; cloudflare: write/exec, prod, approval none; drive: write, prod, approval none; onedrive: write, prod, approval none; calendar: write, prod, approval none; outlook-calendar: write, prod, approval none; shell: exec, prod, approval none; box-browser: write/exec, prod, approval none; cloud-agents: write, prod, approval none; bot-factory-create: write, prod, approval none[0m
+      Fix: Require human approval for prod writes, or point the tool at non-prod.
+[1m[31mFAIL  APC004  Lethal trifecta[0m
+[1m[31m      gmail (untrusted, private); outlook-mail (untrusted, private); web (untrusted, public); box-browser (untrusted, private); x-posts (untrusted, public); github-comments (untrusted, internal); bot-messages (untrusted, internal); drive (private); onedrive (private); calendar (private); outlook-calendar (private); gmail-send (private); outlook-send (private); gmail-write (private); outlook-write (private); x-dm (private); shell (secret, secrets); vault (secret, secrets); x-dm (outbound, approval none); web-fetch (outbound, approval none); shell (outbound, approval none); box-browser (outbound, approval none); cloud-agents (outbound, approval none); bot-dm (outbound, approval none)[0m
+      Fix: Break one leg: cut off untrusted input, private data, or unapproved outbound.
+[32mPASS  APC005  Delete without approval                   [0m
+[33mWARN  APC006  Exec without approval[0m
+[33m      cloudflare: exec, approval none; shell: exec, approval none; box-browser: exec, approval none[0m
+      Fix: Require approval, sandbox exec, or remove it.
+[33mWARN  APC007  Unrestricted unapproved egress[0m
+[33m      web-fetch: egress, no allowlist, approval none; shell: egress, no allowlist, approval none; box-browser: egress, no allowlist, approval none; cloud-agents: egress, no allowlist, approval none[0m
+      Fix: Add an allowlist of hosts, or require approval.
+[32mPASS  APC008  Instructions bypass approval              [0m
+[32mPASS  APC009  No scope markers in instructions          [0m
+[33mWARN  APC010  Spend or rate limits disabled[0m
+[33m      limits.spend: false; limits.rate: false[0m
+      Fix: Set spend and rate limits.
+
+[1m[31mVerdict: FAIL (4 fail, 3 warn, 3 pass, 0 n/a)[0m

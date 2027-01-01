@@ -1,0 +1,14 @@
+Agent permission check: demo-inbox-assistant
+
+PASS  APC001  Untrusted input with unapproved send      
+PASS  APC002  Secrets readable with unapproved outbound 
+PASS  APC003  Production write without approval         
+PASS  APC004  Lethal trifecta                           
+PASS  APC005  Delete without approval                   
+N/A   APC006  Exec without approval                     
+PASS  APC007  Unrestricted unapproved egress            
+PASS  APC008  Instructions bypass approval              
+PASS  APC009  No scope markers in instructions          
+PASS  APC010  Spend or rate limits disabled             
+
+Verdict: PASS (0 fail, 0 warn, 9 pass, 1 n/a)

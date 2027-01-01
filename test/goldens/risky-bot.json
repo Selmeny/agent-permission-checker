@@ -72,10 +72,8 @@
       "evidence": [
         "inbox (untrusted, private)",
         "web (untrusted, public)",
-        "inbox (private)",
         "mail (private)",
-        "vault (secret)",
-        "vault (secrets)",
+        "vault (secret, secrets)",
         "mail (outbound, approval none)",
         "fetch (outbound, approval none)"
       ],

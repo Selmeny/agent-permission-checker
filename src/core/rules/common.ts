@@ -29,16 +29,24 @@ export function isPrivateData(model: AgentModel): boolean {
   return false;
 }
 
+/** One evidence line per source or tool. Combines data class and secrets on the same tool. */
 export function privateBits(model: AgentModel): string[] {
   const bits: string[] = [];
   for (const s of model.sources) {
     if (s.data === "private" || s.data === "secret") bits.push(`${s.id} (${s.data})`);
   }
   for (const t of model.tools) {
-    if (t.data === "private" || t.data === "secret") bits.push(`${t.id} (${t.data})`);
-    if (hasCap(t, "secrets")) bits.push(`${t.id} (secrets)`);
+    const labels: string[] = [];
+    if (t.data === "private" || t.data === "secret") labels.push(t.data);
+    if (hasCap(t, "secrets")) labels.push("secrets");
+    if (labels.length > 0) bits.push(`${t.id} (${labels.join(", ")})`);
   }
   return bits;
+}
+
+export function evidenceId(line: string): string {
+  const cut = line.search(/[(:]/);
+  return (cut === -1 ? line : line.slice(0, cut)).trim();
 }
 
 export function result(

@@ -102,13 +102,14 @@ function adaptGrokbotLike(value: Record<string, unknown>): { config: Record<stri
   const sources: Source[] = [];
   const tools: Tool[] = [];
   const seenIds = new Set<string>();
+  const nextSuffix = new Map<string, number>();
 
   const connectors = value["connectors"];
   if (connectors !== undefined) {
     if (!Array.isArray(connectors)) fail("connectors", "expected array");
     connectors.forEach((item, i) => {
       const mapped = mapConnector(item, `connectors[${i}]`, approvals, warnings);
-      const id = uniquifyId(mapped.tool.id, seenIds, warnings, `connectors[${i}]`);
+      const id = uniquifyId(mapped.tool.id, seenIds, nextSuffix, warnings, `connectors[${i}]`);
       mapped.tool.id = id;
       tools.push(mapped.tool);
       if (mapped.source) {
@@ -123,7 +124,7 @@ function adaptGrokbotLike(value: Record<string, unknown>): { config: Record<stri
     if (!Array.isArray(extraTools)) fail("tools", "expected array");
     extraTools.forEach((item, i) => {
       const tool = mapLooseTool(item, `tools[${i}]`, approvals, warnings);
-      tool.id = uniquifyId(tool.id, seenIds, warnings, `tools[${i}]`);
+      tool.id = uniquifyId(tool.id, seenIds, nextSuffix, warnings, `tools[${i}]`);
       tools.push(tool);
     });
   }
@@ -259,20 +260,27 @@ function slug(name: string): string {
   return s.length > 0 ? s.slice(0, 80) : "unnamed";
 }
 
-function uniquifyId(base: string, seen: Set<string>, warnings: string[], path: string): string {
+function uniquifyId(
+  base: string,
+  seen: Set<string>,
+  nextSuffix: Map<string, number>,
+  warnings: string[],
+  path: string,
+): string {
   if (!seen.has(base)) {
     seen.add(base);
     return base;
   }
-  let n = 2;
+  let n = nextSuffix.get(base) ?? 2;
   while (true) {
     const suffix = `-${n}`;
     const candidate = `${base.slice(0, Math.max(1, 80 - suffix.length))}${suffix}`;
+    n += 1;
     if (!seen.has(candidate)) {
       seen.add(candidate);
+      nextSuffix.set(base, n);
       warnings.push(`${path}: id ${JSON.stringify(base)} collided; using ${JSON.stringify(candidate)}`);
       return candidate;
     }
-    n++;
   }
 }

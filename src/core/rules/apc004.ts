@@ -1,5 +1,6 @@
 import type { Rule } from "../types.js";
 import {
+  evidenceId,
   isPrivateData,
   MITIGATION_NOTE,
   outboundTools,
@@ -23,13 +24,22 @@ export const apc004: Rule = {
     // An egress allowlist does not break the trifecta. Only removing the
     // outbound channel or requiring human approval does.
     if (untrusted.length > 0 && privateData && open.length > 0) {
+      const listed = new Set<string>();
+      const evidence: string[] = [];
+      for (const s of untrusted) {
+        evidence.push(`${s.id} (untrusted, ${s.data})`);
+        listed.add(s.id);
+      }
+      for (const bit of privateBits(model)) {
+        const id = evidenceId(bit);
+        if (listed.has(id)) continue;
+        listed.add(id);
+        evidence.push(bit);
+      }
+      for (const t of open) evidence.push(`${t.id} (outbound, approval none)`);
       return result(
         "fail",
-        [
-          ...untrusted.map((s) => `${s.id} (untrusted, ${s.data})`),
-          ...privateBits(model),
-          ...open.map((t) => `${t.id} (outbound, approval none)`),
-        ],
+        evidence,
         "All three legs together let injected content read private data and send it out.",
         "Break one leg: cut off untrusted input, private data, or unapproved outbound.",
       );

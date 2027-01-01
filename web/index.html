@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    >
+    <meta name="referrer" content="no-referrer">
+    <title>Agent permission checker</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <header>
+      <h1>Agent permission checker</h1>
+      <p class="lede">
+        Offline, deterministic check of declared agent permissions. Nothing leaves this browser.
+        No network calls and no AI calls.
+      </p>
+    </header>
+
+    <main>
+      <section class="panel" aria-labelledby="input-heading">
+        <h2 id="input-heading">Config</h2>
+        <div class="actions">
+          <button type="button" id="load-risky">Load risky demo</button>
+          <button type="button" id="load-fixed">Load fixed demo</button>
+          <label class="file-label">
+            Open file
+            <input type="file" id="file" accept=".yaml,.yml,.json,text/yaml,application/json,text/plain">
+          </label>
+          <button type="button" id="check" class="primary">Check</button>
+        </div>
+        <label class="sr-only" for="input">Agent config JSON or YAML</label>
+        <textarea id="input" spellcheck="false" rows="16" placeholder="Paste JSON or the YAML subset here."></textarea>
+        <p id="status" class="status" role="status"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="score-heading">
+        <h2 id="score-heading">Scorecard</h2>
+        <div id="scorecard" class="scorecard" aria-live="polite"></div>
+        <details>
+          <summary>JSON output</summary>
+          <pre id="json" class="json"></pre>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Same core as the CLI. Input is treated as untrusted and rendered as text.
+        <a href="https://github.com/Selmeny/agent-permission-checker">Selmeny/agent-permission-checker</a>
+      </p>
+    </footer>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
