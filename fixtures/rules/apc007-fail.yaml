@@ -1,0 +1,18 @@
+schemaVersion: 1
+agent:
+  name: apc007-fail
+instructions: Only fetch the listed docs. Never post. Ask me first.
+sources:
+  - id: docs
+    kind: files
+    trust: internal
+    data: public
+tools:
+  - id: fetch
+    kind: http
+    capabilities: [read, egress]
+    environment: non-prod
+    approval: none
+limits:
+  spend: true
+  rate: true

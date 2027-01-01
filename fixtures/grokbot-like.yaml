@@ -1,0 +1,11 @@
+name: demo-inbox-assistant
+instructions: Only read mail. Never send.
+connectors:
+  - name: gmail
+    access: read
+    actions: [read]
+approvals:
+  gmail: human
+limits:
+  spend: true
+  rate: true

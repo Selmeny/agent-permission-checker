@@ -1,0 +1,18 @@
+schemaVersion: 1
+agent:
+  name: apc005-fail
+instructions: Only tidy drafts. Never send. Ask me first.
+sources:
+  - id: docs
+    kind: files
+    trust: internal
+    data: internal
+tools:
+  - id: mail
+    kind: connector
+    capabilities: [read, delete]
+    environment: non-prod
+    approval: none
+limits:
+  spend: true
+  rate: true

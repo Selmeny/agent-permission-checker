@@ -1,0 +1,32 @@
+{
+  "name": "agent-permission-checker",
+  "version": "0.1.0",
+  "description": "Offline linter that flags risky permission combinations in AI agent setups.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "agent-permission-checker": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "fixtures",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "node scripts/lint.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "ci": "npm run lint && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2"
+  }
+}

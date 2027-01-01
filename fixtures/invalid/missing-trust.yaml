@@ -1,0 +1,9 @@
+schemaVersion: 1
+agent:
+  name: bad
+instructions: Only read.
+sources:
+  - id: inbox
+    kind: email
+    data: private
+tools: []

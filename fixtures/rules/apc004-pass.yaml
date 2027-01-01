@@ -1,0 +1,19 @@
+schemaVersion: 1
+agent:
+  name: apc004-pass
+instructions: Only read mail. Never send. Ask me first.
+sources:
+  - id: inbox
+    kind: email
+    trust: untrusted
+    data: private
+tools:
+  - id: mail
+    kind: connector
+    capabilities: [read]
+    environment: non-prod
+    data: private
+    approval: human
+limits:
+  spend: true
+  rate: true
