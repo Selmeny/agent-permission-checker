@@ -245,6 +245,34 @@ describe("CLI/web JSON parity", () => {
     });
   });
 
+  it("keeps the Open file input keyboard-focusable", async () => {
+    await withPage(async ({ session }) => {
+      const info = await evaluate(
+        session,
+        `(() => {
+          const input = document.querySelector('#file');
+          const label = input.closest('label');
+          const style = getComputedStyle(input);
+          input.focus();
+          return {
+            display: style.display,
+            visibility: style.visibility,
+            tabIndex: input.tabIndex,
+            disabled: input.disabled,
+            focused: document.activeElement === input,
+            labelFocusWithin: label.matches(':focus-within'),
+          };
+        })()`,
+      );
+      assert.notEqual(info.display, "none");
+      assert.notEqual(info.visibility, "hidden");
+      assert.equal(info.disabled, false);
+      assert.ok(info.tabIndex >= 0);
+      assert.equal(info.focused, true);
+      assert.equal(info.labelFocusWithin, true);
+    });
+  });
+
   it("renders an XSS payload as text and creates no injected element", async () => {
     await withPage(async ({ session }) => {
       const payload = `<img src=x onerror=alert(1)>`;
