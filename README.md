@@ -67,7 +67,7 @@ Then open http://localhost:8000. Serve `web-dist/` over HTTP: opening `web-dist/
 
 The built page includes a strict CSP meta tag (`connect-src 'none'`, no `unsafe-inline`). The `_headers` file only applies on hosts that read it, such as Cloudflare Pages or Netlify. Config text is rendered with `textContent` only.
 
-Measured `web-dist` bundle (HTML + CSS + JS + inlined demos): 59,344 bytes uncompressed, 16,366 bytes gzip.
+Measured `web-dist` bundle (HTML + CSS + JS + inlined demos): 59,614 bytes uncompressed, 16,395 bytes gzip.
 
 ## Input
 

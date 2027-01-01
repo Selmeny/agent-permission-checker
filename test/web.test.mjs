@@ -201,7 +201,17 @@ describe("web bundle", () => {
     assert.ok(raw <= 60 * 1024, `uncompressed ${raw}`);
     assert.ok(gz <= 20 * 1024, `gzip ${gz}`);
     const js = files.filter((p) => p.endsWith(".js")).map((p) => readFileSync(p, "utf8")).join("\n");
-    const banned = ["fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "ev" + "al(", "inner" + "HTML", "insertAdjacent" + "HTML"];
+    const banned = [
+      "fetch(",
+      "XMLHttpRequest",
+      "sendBeacon",
+      "WebSocket",
+      "ev" + "al(",
+      "inner" + "HTML",
+      "outer" + "HTML",
+      "insertAdjacent" + "HTML",
+      "java" + "script:",
+    ];
     for (const token of banned) {
       assert.equal(js.includes(token), false, token);
     }
@@ -316,6 +326,24 @@ describe("CLI/web JSON parity", () => {
       assert.ok(info.tabIndex >= 0);
       assert.equal(info.focused, true);
       assert.equal(info.labelFocusWithin, true);
+    });
+  });
+
+  it("escapes bidi and ANSI control characters in the scorecard", async () => {
+    await withPage(async ({ session }) => {
+      const payload = {
+        schemaVersion: 1,
+        agent: { name: "bot\u001B[31m\u202Eevil" },
+        instructions: "Only read. Never write.",
+        sources: [],
+        tools: [],
+      };
+      await pasteAndCheck(session, JSON.stringify(payload));
+      const text = await evaluate(session, "document.querySelector('#scorecard').textContent");
+      assert.equal(text.includes("\u001B"), false);
+      assert.equal(text.includes("\u202E"), false);
+      assert.match(text, /\\x1B/);
+      assert.match(text, /\\u202E/);
     });
   });
 

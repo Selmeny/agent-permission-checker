@@ -7,8 +7,11 @@ const banned = [
   { re: /\beval\s*\(/, name: "eval(" },
   { re: /\bnew\s+Function\b/, name: "new Function" },
   { re: /\binnerHTML\b/, name: "innerHTML" },
+  { re: /\bouterHTML\b/, name: "outerHTML" },
   { re: /\binsertAdjacentHTML\b/, name: "insertAdjacentHTML" },
   { re: /\bdocument\.write\b/, name: "document.write" },
+  { re: /\bjavascript\s*:/i, name: "javascript:" },
+  { re: /\bsetAttribute\s*\(\s*(['"`])(?:on[\w:-]*|href|src)\1/i, name: "setAttribute on*/href/src" },
 ];
 
 const skipDirs = new Set(["node_modules", "dist", "web-dist", ".git", "scripts"]);
