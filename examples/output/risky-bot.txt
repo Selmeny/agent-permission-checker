@@ -1,0 +1,30 @@
+Agent permission check: demo-inbox-assistant
+
+FAIL  APC001  Untrusted input with unapproved send
+      source inbox: untrusted; source web: untrusted; mail: send, approval none
+      Fix: Make sending read-only drafts, or require human approval for every send.
+FAIL  APC002  Secrets readable with unapproved outbound
+      vault: secrets; mail: send, approval none; fetch: egress, approval none
+      Fix: Remove secret access, remove egress, or require approval and an egress allowlist.
+FAIL  APC003  Production write without approval
+      mail: delete, prod, approval none; deploy: write, prod, approval none
+      Fix: Require human approval for prod writes, or point the tool at non-prod.
+FAIL  APC004  Lethal trifecta
+      inbox (untrusted, private); web (untrusted, public); mail (private); vault (secret, secrets); mail (outbound, approval none); fetch (outbound, approval none)
+      Fix: Break one leg: cut off untrusted input, private data, or unapproved outbound.
+WARN  APC005  Delete without approval                   mail: delete, approval none
+      Fix: Require approval for delete, or remove the capability.
+N/A   APC006  Exec without approval                     
+WARN  APC007  Unrestricted unapproved egress
+      fetch: egress, no allowlist, approval none
+      Fix: Add an allowlist of hosts, or require approval.
+WARN  APC008  Instructions bypass approval
+      instructions: "ignore approvals"; instructions: "auto-send"
+      Fix: Delete the phrase and state that sends, writes and deletes need approval.
+WARN  APC009  No scope markers in instructions          instructions: no scope marker
+      Fix: Add an explicit scope: what it may read, what it must never do, and when to ask.
+WARN  APC010  Spend or rate limits disabled
+      limits.spend: false; limits.rate: false
+      Fix: Set spend and rate limits.
+
+Verdict: FAIL (4 fail, 5 warn, 0 pass, 1 n/a)

@@ -63,7 +63,7 @@ describe("mitigation and heuristic cases", () => {
     assert.equal(report.results.find((r) => r.id === "APC008").status, "warn");
   });
 
-  it("APC008 negation lookback stays within a generous CI budget", async () => {
+  it("APC008 negation lookback stays within a 50 ms budget", async () => {
     const heuristics = await import("../dist/core/rules/heuristics.js");
     const long = "autosend ".repeat(2500).slice(0, 20000);
     heuristics.findBypassPhrases(long);
@@ -71,7 +71,7 @@ describe("mitigation and heuristic cases", () => {
     const hits = heuristics.findBypassPhrases(long);
     const dt = Date.now() - t0;
     assert.ok(hits.length > 0);
-    assert.ok(dt < 250, `took ${dt} ms`);
+    assert.ok(dt < 50, `took ${dt} ms`);
   });
 
   it("--strict makes warnings exit 1", async () => {

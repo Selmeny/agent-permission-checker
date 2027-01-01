@@ -11,7 +11,7 @@ const banned = [
   { re: /\bdocument\.write\b/, name: "document.write" },
 ];
 
-const skipDirs = new Set(["node_modules", "dist", ".git", "scripts"]);
+const skipDirs = new Set(["node_modules", "dist", "web-dist", ".git", "scripts"]);
 const exts = new Set([".ts", ".js", ".mjs", ".cjs", ".html"]);
 
 function walk(dir, out) {

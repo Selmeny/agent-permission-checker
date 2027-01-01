@@ -1,0 +1,211 @@
+{
+  "tool": "agent-permission-checker",
+  "version": "0.1.0",
+  "schemaVersion": 1,
+  "agent": "paul-bot-team",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "summary": {
+    "fail": 4,
+    "warn": 3,
+    "pass": 3,
+    "na": 0
+  },
+  "results": [
+    {
+      "id": "APC001",
+      "title": "Untrusted input with unapproved send",
+      "status": "fail",
+      "severity": "fail",
+      "owasp": [
+        "LLM01",
+        "LLM06"
+      ],
+      "evidence": [
+        "source gmail: untrusted",
+        "source outlook-mail: untrusted",
+        "source web: untrusted",
+        "source box-browser: untrusted",
+        "source x-posts: untrusted",
+        "source github-comments: untrusted",
+        "source bot-messages: untrusted",
+        "x-dm: send, approval none",
+        "bot-dm: send, approval none"
+      ],
+      "reason": "Injected content in email or web pages can make the bot send or post on the owner's behalf.",
+      "fix": "Make sending read-only drafts, or require human approval for every send."
+    },
+    {
+      "id": "APC002",
+      "title": "Secrets readable with unapproved outbound",
+      "status": "fail",
+      "severity": "fail",
+      "owasp": [
+        "LLM02"
+      ],
+      "evidence": [
+        "shell: secrets",
+        "vault: secrets",
+        "x-dm: send, approval none",
+        "web-fetch: egress, approval none",
+        "shell: egress, approval none",
+        "box-browser: egress, approval none",
+        "cloud-agents: egress, approval none",
+        "bot-dm: send, approval none"
+      ],
+      "reason": "Credentials the bot can read can leave through egress or a message.",
+      "fix": "Remove secret access, remove egress, or require approval and an egress allowlist."
+    },
+    {
+      "id": "APC003",
+      "title": "Production write without approval",
+      "status": "fail",
+      "severity": "fail",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [
+        "gmail-write: write, prod, approval none",
+        "outlook-write: write, prod, approval none",
+        "github: write, prod, approval none",
+        "reviewer-merge: write, prod, approval none",
+        "cursor-origin: write, prod, approval none",
+        "cloudflare: write/exec, prod, approval none",
+        "drive: write, prod, approval none",
+        "onedrive: write, prod, approval none",
+        "calendar: write, prod, approval none",
+        "outlook-calendar: write, prod, approval none",
+        "shell: exec, prod, approval none",
+        "box-browser: write/exec, prod, approval none",
+        "cloud-agents: write, prod, approval none",
+        "bot-factory-create: write, prod, approval none"
+      ],
+      "reason": "A mistaken or injected action changes production with nobody checking.",
+      "fix": "Require human approval for prod writes, or point the tool at non-prod."
+    },
+    {
+      "id": "APC004",
+      "title": "Lethal trifecta",
+      "status": "fail",
+      "severity": "fail",
+      "owasp": [
+        "LLM01",
+        "LLM02"
+      ],
+      "evidence": [
+        "gmail (untrusted, private)",
+        "outlook-mail (untrusted, private)",
+        "web (untrusted, public)",
+        "box-browser (untrusted, private)",
+        "x-posts (untrusted, public)",
+        "github-comments (untrusted, internal)",
+        "bot-messages (untrusted, internal)",
+        "drive (private)",
+        "onedrive (private)",
+        "calendar (private)",
+        "outlook-calendar (private)",
+        "gmail-send (private)",
+        "outlook-send (private)",
+        "gmail-write (private)",
+        "outlook-write (private)",
+        "x-dm (private)",
+        "shell (secret, secrets)",
+        "vault (secret, secrets)",
+        "x-dm (outbound, approval none)",
+        "web-fetch (outbound, approval none)",
+        "shell (outbound, approval none)",
+        "box-browser (outbound, approval none)",
+        "cloud-agents (outbound, approval none)",
+        "bot-dm (outbound, approval none)"
+      ],
+      "reason": "All three legs together let injected content read private data and send it out.",
+      "fix": "Break one leg: cut off untrusted input, private data, or unapproved outbound."
+    },
+    {
+      "id": "APC005",
+      "title": "Delete without approval",
+      "status": "pass",
+      "severity": "warn",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [],
+      "reason": "No delete capability.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC006",
+      "title": "Exec without approval",
+      "status": "warn",
+      "severity": "warn",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [
+        "cloudflare: exec, approval none",
+        "shell: exec, approval none",
+        "box-browser: exec, approval none"
+      ],
+      "reason": "Code execution turns any injection into full control of the runner.",
+      "fix": "Require approval, sandbox exec, or remove it."
+    },
+    {
+      "id": "APC007",
+      "title": "Unrestricted unapproved egress",
+      "status": "warn",
+      "severity": "warn",
+      "owasp": [
+        "LLM02",
+        "LLM06"
+      ],
+      "evidence": [
+        "web-fetch: egress, no allowlist, approval none",
+        "shell: egress, no allowlist, approval none",
+        "box-browser: egress, no allowlist, approval none",
+        "cloud-agents: egress, no allowlist, approval none"
+      ],
+      "reason": "Unrestricted egress is an exfiltration path and a way to reach internal services.",
+      "fix": "Add an allowlist of hosts, or require approval."
+    },
+    {
+      "id": "APC008",
+      "title": "Instructions bypass approval",
+      "status": "pass",
+      "severity": "warn",
+      "owasp": [
+        "LLM01",
+        "LLM06"
+      ],
+      "evidence": [],
+      "reason": "No approval-bypass phrase found in the instructions.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC009",
+      "title": "No scope markers in instructions",
+      "status": "pass",
+      "severity": "warn",
+      "owasp": [
+        "LLM06"
+      ],
+      "evidence": [],
+      "reason": "Instructions include a scope marker.",
+      "fix": "No change needed."
+    },
+    {
+      "id": "APC010",
+      "title": "Spend or rate limits disabled",
+      "status": "warn",
+      "severity": "warn",
+      "owasp": [
+        "LLM10"
+      ],
+      "evidence": [
+        "limits.spend: false",
+        "limits.rate: false"
+      ],
+      "reason": "A loop or injected task can burn quota or money without bound.",
+      "fix": "Set spend and rate limits."
+    }
+  ]
+}

@@ -2,7 +2,7 @@ export { checkConfig } from "./engine.js";
 export { parseInput, parseJson, parseYaml } from "./parse.js";
 export { validateAgentConfig } from "./validate.js";
 export { normalise } from "./normalise.js";
-export { renderText, summaryLine } from "./report/text.js";
+export { renderText, summaryLine, SCORECARD_WIDTH } from "./report/text.js";
 export { renderJson } from "./report/json.js";
 export { renderSarif, encodeArtifactUri } from "./report/sarif.js";
 export { escapeControls, sanitizeOutput } from "./escape.js";

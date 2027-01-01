@@ -12,6 +12,8 @@ const YELLOW = "\u001B[33m";
 const GREEN = "\u001B[32m";
 const DIM = "\u001B[2m";
 const BOLD = "\u001B[1m";
+/** Scorecard rows wrap evidence onto the next line past this width. */
+export const SCORECARD_WIDTH = 80;
 
 export function renderText(report: CheckSuccess, options: TextOptions = {}): string {
   const color = options.color === true;
@@ -20,7 +22,7 @@ export function renderText(report: CheckSuccess, options: TextOptions = {}): str
   lines.push("");
 
   for (const r of report.results) {
-    lines.push(formatRuleLine(r, color));
+    lines.push(...formatRuleLines(r, color));
     if (r.status === "fail" || r.status === "warn") {
       if (options.verbose) {
         lines.push(`      Reason: ${sanitizeOutput(r.reason)}`);
@@ -43,13 +45,16 @@ export function renderText(report: CheckSuccess, options: TextOptions = {}): str
   return `${lines.join("\n")}\n`;
 }
 
-function formatRuleLine(r: RuleResult, color: boolean): string {
+function formatRuleLines(r: RuleResult, color: boolean): string[] {
   const status = r.status === "n/a" ? "N/A " : r.status.toUpperCase().padEnd(4, " ");
   const title = r.title.padEnd(42, " ");
   const evidence = r.evidence.length > 0 ? sanitizeOutput(r.evidence.join("; ")) : "";
-  const plain = `${status}  ${r.id}  ${title}${evidence}`.trimEnd();
-  if (!color) return plain;
-  return `${paintStatus(r.status)}${plain}${RESET}`;
+  const head = `${status}  ${r.id}  ${r.title}`;
+  const compact = evidence ? `${head}  ${evidence}` : head;
+  const aligned = evidence ? `${status}  ${r.id}  ${title}${evidence}`.trimEnd() : `${status}  ${r.id}  ${title}`;
+  const rows = evidence && compact.length > SCORECARD_WIDTH ? [head, `      ${evidence}`] : [aligned];
+  if (!color) return rows;
+  return rows.map((row) => `${paintStatus(r.status)}${row}${RESET}`);
 }
 
 function paintStatus(status: RuleResult["status"]): string {

@@ -60,7 +60,6 @@
       ],
       "evidence": [
         "inbox (untrusted, private)",
-        "inbox (private)",
         "mail (private)",
         "fetch (outbound, approval none)"
       ],

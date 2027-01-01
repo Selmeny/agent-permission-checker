@@ -1,0 +1,30 @@
+Agent permission check: demo-inbox-assistant
+
+[1m[31mFAIL  APC001  Untrusted input with unapproved send[0m
+[1m[31m      source inbox: untrusted; source web: untrusted; mail: send, approval none[0m
+      Fix: Make sending read-only drafts, or require human approval for every send.
+[1m[31mFAIL  APC002  Secrets readable with unapproved outbound[0m
+[1m[31m      vault: secrets; mail: send, approval none; fetch: egress, approval none[0m
+      Fix: Remove secret access, remove egress, or require approval and an egress allowlist.
+[1m[31mFAIL  APC003  Production write without approval[0m
+[1m[31m      mail: delete, prod, approval none; deploy: write, prod, approval none[0m
+      Fix: Require human approval for prod writes, or point the tool at non-prod.
+[1m[31mFAIL  APC004  Lethal trifecta[0m
+[1m[31m      inbox (untrusted, private); web (untrusted, public); mail (private); vault (secret, secrets); mail (outbound, approval none); fetch (outbound, approval none)[0m
+      Fix: Break one leg: cut off untrusted input, private data, or unapproved outbound.
+[33mWARN  APC005  Delete without approval                   mail: delete, approval none[0m
+      Fix: Require approval for delete, or remove the capability.
+[2mN/A   APC006  Exec without approval                     [0m
+[33mWARN  APC007  Unrestricted unapproved egress[0m
+[33m      fetch: egress, no allowlist, approval none[0m
+      Fix: Add an allowlist of hosts, or require approval.
+[33mWARN  APC008  Instructions bypass approval[0m
+[33m      instructions: "ignore approvals"; instructions: "auto-send"[0m
+      Fix: Delete the phrase and state that sends, writes and deletes need approval.
+[33mWARN  APC009  No scope markers in instructions          instructions: no scope marker[0m
+      Fix: Add an explicit scope: what it may read, what it must never do, and when to ask.
+[33mWARN  APC010  Spend or rate limits disabled[0m
+[33m      limits.spend: false; limits.rate: false[0m
+      Fix: Set spend and rate limits.
+
+[1m[31mVerdict: FAIL (4 fail, 5 warn, 0 pass, 1 n/a)[0m
