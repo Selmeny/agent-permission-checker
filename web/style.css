@@ -90,8 +90,19 @@ button.primary {
   color: var(--accent);
 }
 
-.file-label input {
-  display: none;
+.file-label {
+  position: relative;
+}
+
+.file-label:focus-within,
+.file-label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.file-label input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 textarea {

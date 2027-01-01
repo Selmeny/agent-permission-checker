@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
-import { loadCore, readFixture, runCli } from "./helpers.mjs";
+import { loadCore, readFixture, root, runCli } from "./helpers.mjs";
 
 const RISKY = {
   APC001: "fail",
@@ -40,6 +42,12 @@ describe("demo fixtures", () => {
     const cli = runCli(["fixtures/demo/risky-bot.yaml"]);
     assert.equal(cli.status, 1);
     assert.match(cli.stdout, /Verdict: FAIL \(4 fail, 5 warn, 0 pass, 1 n\/a\)/);
+    const readme = readFileSync(join(root, "README.md"), "utf8");
+    const riskyOut = readFileSync(join(root, "examples/output/risky-bot.txt"), "utf8");
+    assert.match(readme, /Verdict: FAIL \(4 fail, 5 warn, 0 pass, 1 n\/a\)/);
+    assert.match(riskyOut, /Verdict: FAIL \(4 fail, 5 warn, 0 pass, 1 n\/a\)/);
+    assert.equal(readme.includes("4 fail, 4 warn"), false);
+    assert.equal(riskyOut.includes("4 fail, 4 warn"), false);
   });
 
   it("fixed-bot.yaml matches section 7: 0 fail, 0 warn, 9 pass, 1 n/a, exit 0", async () => {

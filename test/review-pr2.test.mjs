@@ -19,6 +19,50 @@ describe("APC004 evidence dedupe", () => {
     assert.equal(evidence.filter((e) => e.startsWith("inbox ")).length, 1);
     assert.equal(evidence.filter((e) => e.startsWith("vault ")).length, 1);
   });
+
+  it("keeps APC004 evidence for ids that contain '(' or ':'", async () => {
+    const { checkConfig } = await loadCore();
+    const report = checkConfig(`schemaVersion: 1
+agent:
+  name: id-dedupe
+instructions: Only read. Never send.
+sources:
+  - id: mail
+    kind: email
+    trust: untrusted
+    data: public
+  - id: vault
+    kind: files
+    trust: trusted
+    data: internal
+tools:
+  - id: "mail (archive)"
+    kind: connector
+    capabilities: [read]
+    environment: prod
+    data: private
+    approval: human
+  - id: "vault:prod"
+    kind: vault
+    capabilities: [read, secrets]
+    environment: prod
+    data: secret
+    approval: none
+  - id: fetch
+    kind: http
+    capabilities: [read, egress]
+    environment: prod
+    approval: none
+`);
+    assert.equal(report.ok, true, report.ok ? "" : `${report.path}: ${report.message}`);
+    const evidence = report.results.find((r) => r.id === "APC004").evidence;
+    assert.deepEqual(evidence, [
+      "mail (untrusted, public)",
+      "mail (archive) (private)",
+      "vault:prod (secret, secrets)",
+      "fetch (outbound, approval none)",
+    ]);
+  });
 });
 
 describe("adapter id uniquify", () => {

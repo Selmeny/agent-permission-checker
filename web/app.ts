@@ -1,4 +1,5 @@
 import { checkConfig } from "./core/engine.js";
+import { sanitizeOutput } from "./core/escape.js";
 import { renderJson } from "./core/report/json.js";
 import { MAX_INPUT_BYTES } from "./core/types.js";
 import type { CheckSuccess, RuleResult } from "./core/types.js";
@@ -20,7 +21,7 @@ const fixedBtn = must<HTMLButtonElement>("#load-fixed");
 const checkBtn = must<HTMLButtonElement>("#check");
 
 function setStatus(message: string): void {
-  statusEl.textContent = message;
+  statusEl.textContent = sanitizeOutput(message);
 }
 
 function clearScorecard(): void {
@@ -33,7 +34,7 @@ function showError(path: string, message: string): void {
   setStatus(`${path}: ${message}`);
   const p = document.createElement("p");
   p.className = "verdict fail";
-  p.textContent = `Invalid input: ${path}: ${message}`;
+  p.textContent = sanitizeOutput(`Invalid input: ${path}: ${message}`);
   scoreEl.append(p);
 }
 
@@ -65,21 +66,21 @@ function renderRule(rule: RuleResult): HTMLElement {
   if (rule.evidence.length > 0) {
     const evidence = document.createElement("p");
     evidence.className = "evidence";
-    evidence.textContent = rule.evidence.join("; ");
+    evidence.textContent = sanitizeOutput(rule.evidence.join("; "));
     row.append(evidence);
   }
 
   if (rule.status === "fail" || rule.status === "warn" || rule.reason) {
     const reason = document.createElement("p");
     reason.className = "reason";
-    reason.textContent = rule.reason;
+    reason.textContent = sanitizeOutput(rule.reason);
     row.append(reason);
   }
 
   if (rule.status === "fail" || rule.status === "warn") {
     const fix = document.createElement("p");
     fix.className = "fix";
-    fix.textContent = `Fix: ${rule.fix}`;
+    fix.textContent = sanitizeOutput(`Fix: ${rule.fix}`);
     row.append(fix);
   }
 
@@ -91,7 +92,9 @@ function renderSuccess(report: CheckSuccess, json: string): void {
   const verdict = document.createElement("p");
   verdict.className = `verdict ${report.verdict === "FAIL" ? "fail" : "pass"}`;
   const s = report.summary;
-  verdict.textContent = `Agent permission check: ${report.agent} — Verdict: ${report.verdict} (${s.fail} fail, ${s.warn} warn, ${s.pass} pass, ${s.na} n/a)`;
+  verdict.textContent = sanitizeOutput(
+    `Agent permission check: ${report.agent} — Verdict: ${report.verdict} (${s.fail} fail, ${s.warn} warn, ${s.pass} pass, ${s.na} n/a)`,
+  );
   scoreEl.append(verdict);
   for (const rule of report.results) scoreEl.append(renderRule(rule));
   jsonEl.textContent = json;
