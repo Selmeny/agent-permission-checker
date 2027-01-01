@@ -60,11 +60,12 @@ JSON and SARIF are for CI. The default output is a terminal scorecard. Long evid
 
 ```bash
 npm run build:web
+python3 -m http.server -d web-dist
 ```
 
-Open `web-dist/index.html` in a browser, or serve the `web-dist/` directory as static files. The page is client-side only: paste a config, pick a file, or load the risky and fixed demos. It runs the same core as the CLI and can show the same JSON. Demo fixtures are inlined at build time, so the page makes no requests after load.
+Then open http://localhost:8000. Serve `web-dist/` over HTTP: opening `web-dist/index.html` as a `file://` URL fails because the browser blocks the module script under CORS. The page is client-side only: paste a config, pick a file, or load the risky and fixed demos. It runs the same core as the CLI and can show the same JSON. Demo fixtures are inlined at build time, so the page makes no requests after load.
 
-The built page sends a strict CSP (`connect-src 'none'`, no `unsafe-inline`). Config text is rendered with `textContent` only.
+The built page includes a strict CSP meta tag (`connect-src 'none'`, no `unsafe-inline`). The `_headers` file only applies on hosts that read it, such as Cloudflare Pages or Netlify. Config text is rendered with `textContent` only.
 
 Measured `web-dist` bundle (HTML + CSS + JS + inlined demos): 59,344 bytes uncompressed, 16,366 bytes gzip.
 
